@@ -18,13 +18,8 @@ Backup and restore procedures.
 
 Learning sequence:
 
-Refer to docs/01-beginner-foundations.md.
-Use docs/02-prerequisites-and-lab.md to set up your lab.
-Implement docs/03-install-and-configure.md.
-Perform Kubernetes authentication (docs/04-kubernetes-authentication.md).
-Test high availability/fail-over (docs/05-ha-and-failover-lab.md).
-Study backup and restore (docs/06-backup-and-restore.md).
-[Optional] Investigate further integration and operations information (docs/07-advanced-operations.md).
+Refer to docs/01-09
+
 Repository structure
 ```text
 vault-ha-kubernetes-learning-project/
