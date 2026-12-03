@@ -1,0 +1,36 @@
+# Illustrative Nginx upstream for Vault API traffic.
+# Validate active/standby routing, TLS verification, and health checks
+# for your Vault version before using this in a real environment.
+
+events {}
+
+http {
+    upstream vault_api {
+        least_conn;
+        server vault-0.vault-internal.vault.svc.cluster.local:8200;
+        server vault-1.vault-internal.vault.svc.cluster.local:8200;
+        server vault-2.vault-internal.vault.svc.cluster.local:8200;
+    }
+
+    server {
+        listen 8443 ssl;
+        server_name vault.example.internal;
+
+        ssl_certificate     /etc/nginx/tls/tls.crt;
+        ssl_certificate_key /etc/nginx/tls/tls.key;
+
+        location / {
+            proxy_pass https://vault_api;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto https;
+
+            # Configure trusted upstream CA verification in the deployed
+            # environment; do not leave upstream verification disabled.
+            proxy_ssl_trusted_certificate /etc/nginx/ca/ca.crt;
+            proxy_ssl_verify on;
+            proxy_ssl_server_name on;
+        }
+    }
+}

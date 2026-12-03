@@ -1,0 +1,10 @@
+[Unit]
+Description=Create a Vault Raft snapshot and upload it to S3
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=vault-backup
+EnvironmentFile=/etc/vault-backup/backup.env
+ExecStart=/opt/vault-project/scripts/snapshot-backup.sh

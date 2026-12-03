@@ -1,0 +1,25 @@
+# Example Vault server configuration.
+# This is a template: each pod needs a unique node_id and correct advertised addresses.
+# Confirm paths, DNS names, and Vault version before using.
+
+ui = true
+disable_mlock = true
+
+storage "raft" {
+  path    = "/vault/data"
+  node_id = "REPLACE_WITH_UNIQUE_NODE_ID"
+
+  # Configure retry_join or an equivalent supported join mechanism
+  # for your Vault version and Kubernetes DNS design.
+}
+
+listener "tcp" {
+  address         = "0.0.0.0:8200"
+  cluster_address = "0.0.0.0:8201"
+  tls_disable     = false
+  tls_cert_file   = "/vault/userconfig/vault-tls/tls.crt"
+  tls_key_file    = "/vault/userconfig/vault-tls/tls.key"
+}
+
+api_addr     = "https://REPLACE_WITH_THIS_POD_DNS:8200"
+cluster_addr = "https://REPLACE_WITH_THIS_POD_DNS:8201"
