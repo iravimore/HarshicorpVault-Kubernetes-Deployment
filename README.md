@@ -2,9 +2,9 @@ Vault High Availability (Lab)
 
 Learn and create a 3 node HashiCorp Vault cluster. Features include: Integrated Raft backend, TLS and Kubernetes authentication plus an overview of Nginx for ingress/load-balancing. Backups and restoration are also covered.
 
-> Note This is both an educational and test lab. Although 3 Minikube nodes (on a single EC2 host) can form a Vault cluster and offer service-level high availability, host, zone and region infrastructure HA is not achieved.
+> Note: This is both an educational and test lab. Although 3 Minikube nodes (on a single EC2 host) can form a Vault cluster and offer service-level high availability, host, zone and region infrastructure HA is not achieved.
 
-What will be created
+What will be created:
 
 Three Vault servers (vault-0, vault-1 and vault-2).
 Integrated Raft and cluster formation.
@@ -16,7 +16,7 @@ Backup and restore procedures.
 [Optional] Example Nginx reverse proxy/load balancer.
 [Optional] Design information for GitHub Actions and OIDC.
 
-Learning sequence
+Learning sequence:
 
 Refer to docs/01-beginner-foundations.md.
 Use docs/02-prerequisites-and-lab.md to set up your lab.
@@ -62,7 +62,8 @@ vault-ha-kubernetes-learning-project/
 ├── 08-troubleshooting.md
 └── 09-interview-and-resume-guide.md
 ```
-Important security
+Important security:
+
 Never commit unseal, root or Kubernetes tokens, cloud access details, TLS private keys and .env files.
 Avoid using the sample secret and certificate examples for live environments.
 Only Keep Vault unsealed according to your defined operations procedure.
