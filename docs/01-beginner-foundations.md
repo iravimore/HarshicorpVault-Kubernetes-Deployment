@@ -38,7 +38,7 @@ High Availability describes how a service can continue to function in the event 
 Within this lab, there are three Vault servers which constitute a cluster. One acts as Active and the other two are Standby. Should the active server become non-operational, the remaining well-functioning nodes are able to vote and thereby select a fresh leader, assuming there is still a Raft quorum.
 
 
-Quorum:A simple majority of the Raft voting nodes must be operational. As there are three Raft voting nodes, a minimum of two well-functioning nodes is required for the cluster to advance.
+Quorum: A simple majority of the Raft voting nodes must be operational. As there are three Raft voting nodes, a minimum of two well-functioning nodes is required for the cluster to advance.
 
 1.4 Integrated Raft storage
 
