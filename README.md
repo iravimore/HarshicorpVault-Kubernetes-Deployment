@@ -69,7 +69,9 @@ Only Keep Vault unsealed according to your defined operations procedure.
 Turn on and test Vault auditing prior to working with genuine secrets.
 Limit access to Vault cluster and API ports.
 Ensure Raft backups are encrypted and control access to them.
+
 Automated or manual?
+
 Whilst this repo contains sample Kubernetes definitions, scripts, and configuration together with in-depth procedures, it does not offer complete auto-implementation. You will need to modify image, storage class, TLS, service account and address details together with cloud information to match your environment. Always run and validate commands within a temporary lab.
 Although information is given about integrating GitHub Actions (OIDC) and S3 for backup, these are shown as design approaches rather than as thoroughly tested solutions within this project.
 Getting started
