@@ -1,92 +1,88 @@
 # 1. Beginner foundations: understand Vault before using it
 
-This chapter assumes you are completely new to Vault.
+This chapter considers you to be a beginner and makes no prior assumptions about your knowledge of Vault.
 
-## 1.1 What problem does Vault solve?
+1.1 Problem addressed
 
-Applications often need passwords, API keys, database credentials, certificates, and other sensitive values. If these values are placed directly in source code, container images, or Git repositories, anyone with access to those locations may be able to read them.
+Many applications require confidential details such as passwords, API keys and database login details. Should these be included in source code, image files or even Git then potentially any party with access to these could view them.
 
-HashiCorp Vault is a system for securely storing, controlling access to, and distributing sensitive information called **secrets**.
+HashiCorp Vault is used to securely hold, manage and share confidential information – termed secrets.
 
-Example:
-- An application needs a database password.
-- The password is stored in Vault, not in the application's Git repository.
-- The application authenticates to Vault.
-- Vault checks the application's identity and policy.
-- If allowed, Vault returns only the secret paths the application is permitted to read.
+For example:
+An application may need to connect to a database and so requires a password.
+Rather than holding this password in the application’s Git, it is held in Vault.
+The application then logs into Vault.
+Vault confirms who the application is and examines the relevant policy.
+Should the application be authorised, it is then supplied with just those secret locations it is permitted to view.
 
-## 1.2 Important words
+1.2 Key terms
 
-| Word | Simple meaning |
-|---|---|
-| Secret | Sensitive information such as a password or API key |
-| Secret engine | A Vault feature that stores or generates secrets |
-| KV | Key/value secret engine |
-| Policy | Rules that say what a user or application can do |
-| Authentication method | How Vault verifies who is connecting |
-| Token | A temporary credential issued by Vault |
-| Seal | Vault's locked state; it cannot serve normal secret requests |
-| Unseal | The process that makes Vault able to access its protected data |
-| Raft | A consensus protocol used by Vault Integrated Storage to keep cluster data consistent |
-| Leader | The Raft node currently coordinating writes |
-| Active node | The Vault node currently serving active requests |
-| Standby node | A Vault node ready to take over or forward requests, depending on configuration |
-| Snapshot | A point-in-time backup of Raft data |
+Word Definition
+Secret Confidential information including, for example, a password or API key
+Secret engine Used within Vault to either store or create secrets
+KV Key/value secret engine
+Policy Defines permissions for users or applications
+Authentication technique The method by which Vault confirms someone’s identity
+Token Transient authentication token that can be provided by Vault
+Seal Vault is sealed and therefore unable to respond to typical requests for secrets
+Unseal The process allowing Vault to gain access to its secured data
+Raft A consensus protocol, used by Vault Integrated Storage, to ensure that information is consistently held across a cluster
+Leader The current Raft node leading write operations
+Active node The present Vault node responding to live requests
+Standby node A Vault node which can either step in as, or relay, an active node depending upon configuration
+Snapshot A static copy of Raft information
 
-## 1.3 What does High Availability mean?
+1.3 High Availability
 
-High Availability (HA) means designing a service so it can continue operating when one component fails.
+High Availability describes how a service can continue to function in the event of an element within it ceasing to work.
+Within this lab, there are three Vault servers which constitute a cluster. One acts as Active and the other two are Standby. Should the active server become non-operational, the remaining well-functioning nodes are able to vote and thereby select a fresh leader, assuming there is still a Raft quorum.
+Quorum
 
-In this lab, three Vault servers form one cluster:
-- One node is Active.
-- Two nodes are Standby.
-- If the active node becomes unavailable, the remaining healthy nodes can elect a new leader, provided a Raft quorum remains.
+A simple majority of the Raft voting nodes must be operational. As there are three Raft voting nodes, a minimum of two well-functioning nodes is required for the cluster to advance.
 
-**Quorum:** A majority of the voting Raft nodes must be available. With three voting nodes, at least two must be healthy for the cluster to make progress.
+1.4 Integrated Raft storage
 
-## 1.4 What is Integrated Raft storage?
+Storage is necessary for Vault. Integrated Storage employs the Raft consensus protocol and holds information on disk. Importantly, this disk is managed by Vault.
+Advantages of this include:
 
-Vault needs a place to persist its data. Integrated Storage uses the Raft consensus protocol and stores data on disk managed by Vault itself.
+There is no need for a dedicated Consul cluster for this lab.
+Data is backed up between Vault nodes.
+Nodes can enter a cluster and also access the backed-up data.
+Raft snapshots can be taken and are suitable for both backup and disaster recovery purposes.
 
-Why it is useful:
-- No separate Consul cluster is required for this lab.
-- Vault nodes replicate data.
-- A node can join the cluster and receive replicated data.
-- Raft snapshots can be used for backup and recovery.
+Each Vault node requires individual storage. Never direct more than one Vault node to the same data-write folder.
 
-Each Vault node needs its own persistent storage. Do not point multiple Vault nodes at the same writable data directory.
-
-## 1.5 Understand the lab architecture
+1.5 Comprehending the lab setup
 
 ```text
-                 Applications / Operators
-                           |
-                    HTTPS (TLS)
-                           |
-                  Nginx / Load Balancer
-                           |
-              Kubernetes Vault API Service
-                 /          |          \
-             vault-0      vault-1      vault-2
-             Active       Standby      Standby
-                 \          |          /
-                  Integrated Raft
-                 replicated cluster data
+Applications / Operators
+|
+HTTPS (TLS)
+|
+Nginx / Load Balancer
+|
+Kubernetes Vault API Service
+/          |          \
+vault-0      vault-1      vault-2
+Active       Standby      Standby
+\          |          /
+Integrated Raft
+replicated cluster data
 ```
 
-The Active/Standby labels are examples. The actual active node can change after an election.
+Note that the Active/Standby designations are illustrative only. The true active node may alter following re-election.
 
-## 1.6 What this lab does not prove
+1.6 Limitations of this lab
 
-If Minikube runs on one EC2 virtual machine, all Kubernetes nodes still depend on that EC2 host. If the host fails, all Vault pods may become unavailable. This lab demonstrates Vault cluster behavior, not protection against an EC2 host or availability-zone outage.
+Should Minikube be hosted on a single EC2 virtual machine then all Kubernetes nodes remain reliant upon that EC2 machine. Were this to malfunction then potentially all Vault pods could also become inaccessible. Although this lab illustrates how a Vault cluster operates, it does not show how to safeguard against issues relating to an EC2 machine or even an availability zone malfunction.
 
-For infrastructure-level HA, place failure domains on separate hosts or zones, use resilient storage, and design networking and load balancing across those zones.
+For High Availability at an infrastructure level, ensure that failure domains reside on distinct hosts and/or zones. Furthermore, utilise robust storage and construct a fail-safe network and load balancer solution spanning these zones.
 
-## 1.7 Beginner checkpoint
+1.7 Self-assessment (beginner)
+Confirm that you are able to:
 
-Before moving on, make sure you can explain:
-1. Why secrets should not be committed to Git.
-2. What a Vault policy does.
-3. Why three Raft nodes are used.
-4. Why two out of three voting nodes form a quorum.
-5. Why three pods on one host are not infrastructure-level HA.
+State why information should not be added to Git.
+Define the purpose of a Vault policy.
+Explain why there are three Raft nodes.
+Justify why a two thirds majority of Raft voting nodes is needed.
+Describe why having three pods on one host does not amount to High Availability at an infrastructure level.
